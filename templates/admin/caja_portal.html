@@ -121,7 +121,7 @@
                     </fieldset>
 
                     <div class="flex flex-col gap-2">
-                        {% component "unfold/components/button.html" with type="button" size="lg" class="w-full" extra_attrs="id=boton-registrar" %}Registrar pago{% endcomponent %}
+                        {% component "unfold/components/button.html" with type="submit" size="lg" class="w-full" %}Registrar pago{% endcomponent %}
                         <p class="text-xs text-font-subtle-light dark:text-font-subtle-dark">Se abona primero a las mensualidades, luego a la reconexión y a la instalación, de la más antigua a la más reciente.</p>
                     </div>
                 </form>
@@ -233,10 +233,8 @@
                 campo.focus();
             });
 
-            document.getElementById("boton-registrar").addEventListener("click", function () {
-                if (!formulario.reportValidity()) {
-                    return;
-                }
+            formulario.addEventListener("submit", function (evento) {
+                evento.preventDefault();
                 const metodo = formulario.querySelector("input[name=metodo]:checked").dataset.etiqueta;
                 const monto = montoActual();
                 let mensaje = "Se registrará un pago de " + pesos(monto) + " de " + cliente + " en " + metodo.toLowerCase() + ".";
