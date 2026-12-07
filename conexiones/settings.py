@@ -45,6 +45,8 @@ INTERNAL_IPS = ["127.0.0.1"]
 WHATSAPP_SIMULATION_MODE = os.getenv("WHATSAPP_SIMULATION_MODE", "false").lower() == "true" and DEBUG
 WHATSAPP_SIMULATION_DIR = "simulaciones_facturas"
 
+SOPORTE_CONTACTO = os.getenv("SOPORTE_CONTACTO", "").strip()
+
 DEBUG_TOOLBAR_CONFIG = {
     "SHOW_TOOLBAR_CALLBACK": lambda request: DEBUG,
 }
