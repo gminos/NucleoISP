@@ -14,9 +14,11 @@ from django.http import HttpResponse
 from clientes.models import Cliente
 from django.contrib import messages
 from django.utils import timezone
+from django.db import transaction
 from django.contrib import admin
 from django.urls import reverse
 from django.views import View
+from functools import partial
 from decimal import Decimal
 import weasyprint
 
@@ -159,59 +161,61 @@ class PortalCajaView(View):
             messages.error(request, "El monto debe ser mayor a 0.")
             return redirect(url_cliente)
 
-        deuda_total = cliente.calcular_deuda_total()
+        esquema = request.tenant.schema_name
+        with transaction.atomic():
+            cargos = list(_cargos_pendientes(cliente).select_for_update())
+            deuda_total = sum((cargo.saldo_pendiente for cargo in cargos), Decimal("0"))
 
-        if monto_recibido > deuda_total:
-            messages.error(
-                request,
-                f"El monto ingresado ({formato_moneda(monto_recibido)}) supera la deuda total del cliente ({formato_moneda(deuda_total)}).",
+            if monto_recibido > deuda_total:
+                messages.error(
+                    request,
+                    f"El monto ingresado ({formato_moneda(monto_recibido)}) supera la deuda total del cliente ({formato_moneda(deuda_total)}).",
+                )
+                return redirect(url_cliente)
+
+            transaccion = Transaccion.objects.create(
+                cliente=cliente,
+                monto_total=monto_recibido,
+                metodo_pago=metodo,
+                fecha_pago=timezone.localdate()
             )
-            return redirect(url_cliente)
 
-        transaccion = Transaccion.objects.create(
-            cliente=cliente,
-            monto_total=monto_recibido,
-            metodo_pago=metodo,
-            fecha_pago=timezone.localdate()
-        )
+            monto_restante = monto_recibido
+            detalle_pagos_nuevos = []
+            cargos_modificados = []
 
-        monto_restante = monto_recibido
-        detalle_pagos_nuevos = []
-        cargos_modificados = []
+            for cargo in cargos:
+                if monto_restante <= 0:
+                    break
 
-        for cargo in _cargos_pendientes(cliente):
-            if monto_restante <= 0:
-                break
+                saldo_previo = cargo.saldo_pendiente
+                monto_a_aplicar = min(monto_restante, saldo_previo)
 
-            saldo_previo = cargo.saldo_pendiente
-            monto_a_aplicar = min(monto_restante, saldo_previo)
+                cargo.saldo_pendiente -= monto_a_aplicar
 
-            cargo.saldo_pendiente -= monto_a_aplicar
+                detalle_pagos_nuevos.append(DetallePago(
+                    transaccion=transaccion,
+                    cargo=cargo,
+                    monto_abonado=monto_a_aplicar,
+                    saldo_previo=saldo_previo,
+                    saldo_restante=cargo.saldo_pendiente
+                ))
 
-            detalle_pagos_nuevos.append(DetallePago(
-                transaccion=transaccion,
-                cargo=cargo,
-                monto_abonado=monto_a_aplicar,
-                saldo_previo=saldo_previo,
-                saldo_restante=cargo.saldo_pendiente
-            ))
+                monto_restante -= monto_a_aplicar
 
-            monto_restante -= monto_a_aplicar
+                if cargo.saldo_pendiente <= 0:
+                    cargo.estado = "pagado"
+                elif cargo.saldo_pendiente < cargo.monto_total:
+                    cargo.estado = "parcial"
 
-            if cargo.saldo_pendiente <= 0:
-                cargo.estado = "pagado"
-            elif cargo.saldo_pendiente < cargo.monto_total:
-                cargo.estado = "parcial"
+                cargos_modificados.append(cargo)
 
-            cargos_modificados.append(cargo)
+            DetallePago.objects.bulk_create(detalle_pagos_nuevos)
+            Cargo.objects.bulk_update(cargos_modificados, ["estado", "saldo_pendiente"])
 
-        DetallePago.objects.bulk_create(detalle_pagos_nuevos)
-        Cargo.objects.bulk_update(cargos_modificados, ["estado", "saldo_pendiente"])
-
-        procesar_envio_comprobando_whatsapp.delay(transaccion.pk, request.tenant.schema_name)
-
-        for instalacion in cliente.instalaciones.filter(servicio_activo=False):
-            verificar_y_reactivar_instalacion.delay(instalacion.pk, request.tenant.schema_name)
+            transaction.on_commit(partial(procesar_envio_comprobando_whatsapp.delay, transaccion.pk, esquema))
+            for instalacion in cliente.instalaciones.filter(servicio_activo=False):
+                transaction.on_commit(partial(verificar_y_reactivar_instalacion.delay, instalacion.pk, esquema))
 
         url_recibo = reverse("descargar_recibo_transaccion", args=[transaccion.pk])
         messages.success(
