@@ -1,4 +1,4 @@
-from base.dashboard.comun import rango_comparable_mes_anterior, meses_recientes, formato_moneda, formato_numero, datos_grafica, serie_mensual, distribucion, etiqueta_mes, inicio_mes, porcentaje, variacion, plural
+from base.dashboard.comun import rango_comparable_mes_anterior, meses_recientes, formato_moneda, formato_numero, datos_grafica, serie_mensual, distribucion, dias_vencido, etiqueta_mes, inicio_mes, porcentaje, variacion, plural
 from django.db.models.functions import Coalesce, TruncMonth
 from facturacion.models import Cargo, Transaccion
 from django.db.models import Count, Min, Q, Sum
@@ -210,10 +210,6 @@ def _cartera_por_tramos(hoy) -> list[dict]:
     ]
 
 
-def _dias_vencido(hoy, fecha) -> int:
-    return max((hoy - fecha).days, 0) if fecha else 0
-
-
 def _mayores_deudores(hoy) -> list[dict]:
     filas = (
         _cargos_pendientes()
@@ -226,8 +222,8 @@ def _mayores_deudores(hoy) -> list[dict]:
         {
             "cliente": f"{fila['cliente__nombre']} {fila['cliente__apellido']}",
             "deuda": formato_moneda(fila["deuda"]),
-            "dias": _dias_vencido(hoy, fila["desde"]),
-            "dias_texto": f"{_dias_vencido(hoy, fila['desde'])} d",
+            "dias": dias_vencido(hoy, fila["desde"]),
+            "dias_texto": f"{dias_vencido(hoy, fila['desde'])} d",
             "href": f"{url_caja}?q={fila['cliente_id']}",
         }
         for fila in filas
@@ -249,7 +245,7 @@ def _por_suspender(hoy) -> dict:
             {
                 "cliente": f"{inst.cliente.nombre} {inst.cliente.apellido}",
                 "plan": inst.plan.nombre if inst.plan else "Sin plan",
-                "dias_texto": f"{_dias_vencido(hoy, inst.vencido_desde)} d",
+                "dias_texto": f"{dias_vencido(hoy, inst.vencido_desde)} d",
                 "href": reverse("admin:instalaciones_instalacion_change", args=[inst.pk]),
             }
             for inst in filas
