@@ -26,6 +26,8 @@ El formato está basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1
 - **Caja rapida:** El titulo de la pestaña decia siempre "Arint Conexiones"; ahora usa el nombre del inquilino.
 - **Caja rapida:** El metodo de pago recibido se valida contra los metodos permitidos.
 - **Caja rapida:** Un saldo con centavos ya no sugiere un monto redondeado hacia arriba que superaba la deuda.
+- **Caja rapida:** Pulsar Enter en "Monto recibido" registraba el pago sin pasar por la confirmacion; ahora abre el mismo dialogo que el boton.
+- **Caja rapida:** El registro del pago (transaccion, detalles y saldos) se guarda en una sola transaccion de base de datos: si algo falla, no queda un pago a medias. Los cargos del cliente se bloquean mientras se aplica el pago, para que dos cobros simultaneos no superen la deuda, y el envio del comprobante y la reactivacion del servicio se encolan solo despues de guardar.
 - **Panel maestro:** "Vence en 1 dias" pasa a "Vence en 1 dia".
 
 ## [4.0.1] - 2026-11-26
