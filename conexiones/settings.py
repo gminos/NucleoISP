@@ -266,7 +266,6 @@ UNFOLD = {
         "show_all_applications": False,
         "navigation": [
             {
-                "title": "Navegación",
                 "separator": False,
                 "items": [
                     {
@@ -356,7 +355,7 @@ UNFOLD = {
                 ],
             },
             {
-                "title": "Redes e Infraestructura",
+                "title": "Redes e infraestructura",
                 "separator": True,
                 "items": [
                     {
