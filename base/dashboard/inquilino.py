@@ -14,11 +14,11 @@ ESTADOS_PENDIENTES = ["pendiente", "parcial"]
 LIMITE_LISTAS = 5
 
 TRAMOS_CARTERA = [
-    ("por_vencer", "Aun no vence", "bg-primary-600 dark:bg-primary-500"),
-    ("d1_30", "1 a 30 dias de atraso", "bg-orange-500"),
-    ("d31_60", "31 a 60 dias de atraso", "bg-red-500"),
-    ("d61_90", "61 a 90 dias de atraso", "bg-red-600"),
-    ("d90", "Mas de 90 dias de atraso", "bg-red-700"),
+    ("por_vencer", "Aún no vence", "bg-primary-600 dark:bg-primary-500"),
+    ("d1_30", "1 a 30 días de atraso", "bg-orange-500"),
+    ("d31_60", "31 a 60 días de atraso", "bg-red-500"),
+    ("d61_90", "61 a 90 días de atraso", "bg-red-600"),
+    ("d90", "Más de 90 días de atraso", "bg-red-700"),
 ]
 
 
