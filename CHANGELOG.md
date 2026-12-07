@@ -6,6 +6,8 @@ El formato está basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1
 
 ## [Unreleased]
 
+## [4.1.0] - 2026-12-07
+
 ### Añadido
 - **Caja rapida:** Busqueda por nombre o telefono (ya no por id interno). Si hay varias coincidencias se muestra una lista para elegir, en lugar de tomar la primera en silencio; si no hay ninguna, la tarjeta lo dice y sugiere como buscar.
 - **Caja rapida:** Cada cargo pendiente indica si esta vencido ("N dias de atraso"), vence hoy o aun no vence, y la cabecera del cliente avisa si el servicio esta suspendido o se suspendera en la proxima ejecucion.
