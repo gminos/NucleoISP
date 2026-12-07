@@ -1,436 +1,166 @@
 {% extends "admin/base_site.html" %}
-{% load static %}
-
-{% block title %}Caja rápida | Arint Conexiones{% endblock %}
-
-
+{% load unfold %}
 
 {% block extrastyle %}
     {{ block.super }}
-<style>
-    :root {
-        --caja-card-bg: #ffffff;
-        --caja-border: #e5e7eb;
-        --caja-text-main: #111827;
-        --caja-text-muted: #6b7280;
-        --caja-text-label: #374151;
-        --caja-input-bg: #ffffff;
-        --caja-input-border: #d1d5db;
-
-        --caja-payment-bg: #f9fafb;
-        --caja-factura-bg: #fef2f2;
-        --caja-factura-border: #fecaca;
-        --caja-factura-title: #991b1b;
-        --caja-factura-sub: #dc2626;
-
-        --caja-primary: #059669;
-        --caja-primary-hover: #047857;
-        --caja-success: #059669;
-        --caja-success-hover: #047857;
-        --caja-success-text: #059669;
-    }
-
-    html.dark {
-        --caja-card-bg: #1f2937;
-        --caja-border: #374151;
-        --caja-text-main: #f9fafb;
-        --caja-text-muted: #9ca3af;
-        --caja-text-label: #d1d5db;
-        --caja-input-bg: #111827;
-        --caja-input-border: #4b5563;
-
-        --caja-payment-bg: #111827;
-        --caja-factura-bg: rgba(153, 27, 27, 0.15);
-        --caja-factura-border: rgba(153, 27, 27, 0.3);
-        --caja-factura-title: #fca5a5;
-        --caja-factura-sub: #f87171;
-
-        --caja-success-text: #34d399;
-    }
-
-    .caja-container {
-        max-width: 64rem;
-        margin: 0 auto;
-        padding: 20px;
-        font-family: system-ui, -apple-system, sans-serif;
-    }
-
-    .caja-card {
-        background-color: var(--caja-card-bg);
-        border: 1px solid var(--caja-border);
-        border-radius: 8px;
-        padding: 24px;
-        margin-bottom: 24px;
-        box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
-    }
-
-    .caja-flex {
-        display: flex;
-        gap: 16px;
-    }
-    .caja-flex-grow {
-        flex-grow: 1;
-    }
-    .caja-btn-container {
-        display: flex; 
-        align-items: flex-end;
-    }
-
-    .caja-label {
-        display: block;
-        font-size: 0.875rem;
-        font-weight: 500;
-        color: var(--caja-text-label);
-        margin-bottom: 8px;
-    }
-
-    .caja-input {
-        width: 100%;
-        padding: 10px 12px;
-        border: 1px solid var(--caja-input-border);
-        border-radius: 6px;
-        font-size: 0.875rem;
-        box-sizing: border-box;
-        background-color: var(--caja-input-bg);
-        color: var(--caja-text-main);
-    }
-    .caja-input:focus {
-        outline: none;
-        border-color: var(--caja-primary);
-        box-shadow: 0 0 0 2px rgba(147, 51, 234, 0.2);
-    }
-
-    input[type=number]::-webkit-inner-spin-button, 
-    input[type=number]::-webkit-outer-spin-button { 
-        -webkit-appearance: none; 
-        margin: 0; 
-    }
-    input[type=number] {
-        -moz-appearance: textfield;
-    }
-
-    select.caja-input {
-        appearance: none;
-        -webkit-appearance: none;
-        -moz-appearance: none;
-        background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3e%3cpolyline points='6 9 12 15 18 9'%3e%3c/polyline%3e%3c/svg%3e");
-        background-repeat: no-repeat;
-        background-position: right 12px center;
-        background-size: 16px;
-        padding-right: 40px;
-    }
-    
-    html.dark select.caja-input {
-        background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%239ca3af' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3e%3cpolyline points='6 9 12 15 18 9'%3e%3c/polyline%3e%3c/svg%3e");
-    }
-
-    .caja-modal-overlay {
-        position: fixed;
-        top: 0; left: 0; width: 100%; height: 100%;
-        background-color: rgba(0, 0, 0, 0.6);
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        z-index: 1000;
-        opacity: 0;
-        pointer-events: none;
-        transition: opacity 0.2s ease;
-    }
-    .caja-modal-overlay.active {
-        opacity: 1;
-        pointer-events: auto;
-    }
-    .caja-modal {
-        background-color: var(--caja-card-bg);
-        border: 1px solid var(--caja-border);
-        border-radius: 12px;
-        padding: 24px;
-        width: 90%;
-        max-width: 400px;
-        box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5);
-        transform: translateY(20px);
-        transition: transform 0.2s ease;
-    }
-    .caja-modal-overlay.active .caja-modal {
-        transform: translateY(0);
-    }
-    .caja-modal-title {
-        margin: 0 0 10px 0;
-        font-size: 1.2rem;
-        font-weight: 600;
-        color: var(--caja-text-main);
-    }
-    .caja-modal-body {
-        color: var(--caja-text-muted);
-        font-size: 0.95rem;
-        margin-bottom: 24px;
-    }
-    .caja-modal-actions {
-        display: flex;
-        justify-content: flex-end;
-        gap: 12px;
-        margin-top: 20px;
-        align-items: center;
-    }
-    .caja-modal-actions .caja-btn {
-        width: auto;
-        padding: 0 20px;
-        font-size: 0.95rem;
-        height: 40px;
-        margin: 0;
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        box-sizing: border-box;
-    }
-    .caja-btn-danger {
-        background-color: transparent !important;
-        color: #ef4444 !important;
-        border: 1px solid #ef4444 !important;
-    }
-    .caja-btn-danger:hover {
-        background-color: rgba(239, 68, 68, 0.1) !important;
-    }
-
-    .caja-btn {
-        background-color: var(--caja-primary);
-        color: white;
-        padding: 10px 24px;
-        border: none;
-        border-radius: 6px;
-        font-weight: 500;
-        cursor: pointer;
-        font-size: 0.875rem;
-        height: 42px;
-    }
-    .caja-btn:hover { background-color: var(--caja-primary-hover); }
-
-    .caja-btn-success {
-        background-color: var(--caja-success);
-        width: 100%;
-        padding: 12px;
-        font-size: 1rem;
-        margin-top: 10px;
-        height: auto;
-    }
-    .caja-btn-success:hover { background-color: var(--caja-success-hover); }
-
-    .caja-grid {
-        display: grid;
-        grid-template-columns: 1fr 1fr;
-        gap: 24px;
-    }
-    @media (max-width: 768px) {
-        .caja-grid { grid-template-columns: 1fr; }
-    }
-
-    .caja-result-header {
-        border-bottom: 1px solid var(--caja-border);
-        padding-bottom: 16px;
-        margin-bottom: 20px;
-    }
-    .caja-result-header h2 {
-        font-size: 1.125rem;
-        font-weight: 600;
-        color: var(--caja-text-main);
-        margin: 0 0 4px 0;
-    }
-    .caja-result-header p {
-        font-size: 0.875rem;
-        color: var(--caja-text-muted);
-        margin: 0;
-    }
-
-    .section-title {
-        font-size: 0.875rem;
-        font-weight: 500;
-        color: var(--caja-text-label);
-        margin-bottom: 12px;
-        text-transform: uppercase;
-        margin-top: 0;
-    }
-
-    .factura-item {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        padding: 12px;
-        background-color: var(--caja-factura-bg);
-        border: 1px solid var(--caja-factura-border);
-        border-radius: 6px;
-        margin-bottom: 12px;
-    }
-    .factura-title {
-        font-weight: 600;
-        color: var(--caja-factura-title);
-        font-size: 0.875rem;
-        display: block;
-    }
-    .factura-subtitle {
-        color: var(--caja-factura-sub);
-        font-size: 0.75rem;
-    }
-    .factura-amount {
-        font-weight: 700;
-        color: var(--caja-factura-title);
-    }
-
-    .total-row {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        margin-top: 16px;
-        padding: 0 8px;
-    }
-    .total-label {
-        font-weight: 500;
-        color: var(--caja-text-label);
-    }
-    .total-value {
-        font-size: 1.25rem;
-        font-weight: 700;
-        color: var(--caja-text-main);
-    }
-
-    .payment-box {
-        background-color: var(--caja-payment-bg);
-        border: 1px solid var(--caja-border);
-        border-radius: 6px;
-        padding: 20px;
-    }
-    .payment-box .caja-input-group {
-        margin-bottom: 16px;
-    }
-    .payment-box .caja-input-group-last {
-        margin-bottom: 24px;
-    }
-    .input-large {
-        font-size: 1.25rem;
-        font-weight: 700;
-        color: var(--caja-success-text);
-    }
-    .payment-note {
-        font-size: 0.75rem;
-        color: var(--caja-text-muted);
-        margin-top: 12px;
-        text-align: center;
-    }
-</style>
+    <style>
+        #confirmar-pago::backdrop { background-color: rgb(0 0 0 / 0.5); }
+    </style>
 {% endblock %}
 
 {% block content %}
+<div class="flex flex-col gap-6 max-w-5xl mx-auto">
 
-<div class="caja-container">
-
-    <div class="caja-card">
-        <form method="GET" action="" class="caja-flex">
-            <div class="caja-flex-grow">
-                <input type="text" id="buscar" name="q" value="{{ q }}" placeholder="Buscar cliente..." class="caja-input">
-            </div>
-            <div class="caja-btn-container">
-                <button type="submit" class="caja-btn">Buscar</button>
+    {% component "admin/dashboard/_tarjeta.html" %}
+        <form method="get" action="" role="search" class="flex flex-col gap-2">
+            <label for="buscar" class="font-medium text-sm text-font-important-light dark:text-font-important-dark">Buscar cliente</label>
+            <div class="flex flex-row gap-2">
+                <input type="search" id="buscar" name="q" value="{{ q }}" placeholder="Nombre, teléfono o número de cliente" autocomplete="off" {% if not cliente %}autofocus{% endif %} class="{{ clases_campo }}">
+                {% component "unfold/components/button.html" with submit=1 %}Buscar{% endcomponent %}
             </div>
         </form>
-    </div>
+    {% endcomponent %}
 
     {% if cliente %}
-    <div class="caja-card">
-        <div class="caja-result-header">
-            <h2>{{ cliente.nombre }} {{ cliente.apellido }}</h2>
-            <p>Vereda: {{ cliente.vereda|default:"No especificada" }}</p>
-        </div>
-
-        {% if cargos_pendientes %}
-        <div class="caja-grid">
-            <div>
-                <h3 class="section-title">Cargos Pendientes</h3>
-
-                {% for cargo in cargos_pendientes %}
-                <div class="factura-item">
-                    <div>
-                        <span class="factura-title">{{ cargo.get_tipo_cargo_display }} #{{ cargo.pk }}</span>
-                        <span class="factura-subtitle">Emisión: {{ cargo.fecha_emision|date:"d b Y" }}</span>
-                    </div>
-                    <span class="factura-amount">${{ cargo.saldo_pendiente|floatformat:"2g" }}</span>
-                </div>
-                {% endfor %}
-
-                <div class="total-row">
-                    <span class="total-label">Total a pagar:</span>
-                    <span class="total-value">${{ total_deuda|floatformat:"2g" }}</span>
-                </div>
-            </div>
-
-            <div class="payment-box">
-                <form method="POST" action="" id="pago-form">
-                    {% csrf_token %}
-                    <input type="hidden" name="cliente_id" value="{{ cliente.pk }}">
-
-                    <div class="caja-input-group">
-                        <label for="monto" class="caja-label">Monto recibido</label>
-                        <input type="number" step="0.01" id="monto" name="monto" value="{{ total_deuda|stringformat:'.0f'|default:'' }}" max="{{ total_deuda|stringformat:'.2f'|default:'' }}" lang="es-CO" class="caja-input input-large" required>
-                    </div>
-
-                    <div class="caja-input-group-last">
-                        <label for="metodo" class="caja-label">Método de pago</label>
-                        <select id="metodo" name="metodo" class="caja-input">
-                            <option value="efectivo">Efectivo</option>
-                            <option value="transferencia">Transferencia</option>
-                        </select>
-                    </div>
-
-                    <button type="button" class="caja-btn caja-btn-success" onclick="openConfirmModal()">
-                        Procesar Pago
-                    </button>
-                    <p class="payment-note">
-                        El sistema distribuirá el monto automáticamente sobre los cargos más antiguos. No se permite recibir más de la deuda actual.
+        {% component "admin/dashboard/_tarjeta.html" %}
+            <div class="border-b border-base-200 flex flex-wrap items-center gap-3 mb-6 -mt-6 -mx-6 py-4 px-6 dark:border-base-700">
+                <div class="min-w-0">
+                    <h2 class="font-semibold text-[15px] text-important">{{ cliente.nombre }} {{ cliente.apellido }}</h2>
+                    <p class="text-sm text-font-subtle-light dark:text-font-subtle-dark">
+                        Vereda: {{ cliente.vereda|default:"no especificada" }}{% if cliente.telefono %} - Teléfono: {{ cliente.telefono }}{% endif %}
                     </p>
-                </form>
+                </div>
+                {% if aviso %}
+                    <div class="ml-auto">
+                        {% include "unfold/helpers/label.html" with variant=aviso.variante text=aviso.texto %}
+                    </div>
+                {% endif %}
             </div>
-        </div>
-        {% else %}
-        <div style="text-align: center; padding: 40px;">
-            <p style="color: var(--caja-success-text); font-weight: 600; font-size: 1.125rem;">Este cliente está al día con sus pagos.</p>
-        </div>
-        {% endif %}
-    </div>
+
+            {% if cargos %}
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                    <div>
+                        <div class="flex flex-row items-center mb-2">
+                            <h3 class="font-semibold text-sm text-font-important-light dark:text-font-important-dark">Cargos pendientes</h3>
+                            <span class="ml-auto text-sm text-font-subtle-light dark:text-font-subtle-dark">{{ resumen_cargos }}</span>
+                        </div>
+                        <ul>
+                            {% for cargo in cargos %}
+                                <li class="flex items-center gap-3 py-3 border-b border-base-200 dark:border-base-700">
+                                    <div class="min-w-0">
+                                        <span class="block font-medium text-font-important-light dark:text-font-important-dark">{{ cargo.nombre }}</span>
+                                        <span class="text-sm text-font-subtle-light dark:text-font-subtle-dark">Emitido el {{ cargo.emision|date:"d/m/Y" }}</span>
+                                    </div>
+                                    {% include "unfold/helpers/label.html" with variant=cargo.estado.variante text=cargo.estado.texto size="md" %}
+                                    <span class="ml-auto whitespace-nowrap font-semibold text-font-important-light dark:text-font-important-dark">{{ cargo.monto }}</span>
+                                </li>
+                            {% endfor %}
+                        </ul>
+                        <div class="flex items-center pt-4">
+                            <span class="text-sm text-font-subtle-light dark:text-font-subtle-dark">Total a pagar</span>
+                            <span class="ml-auto">{% component "unfold/components/title.html" %}{{ total_texto }}{% endcomponent %}</span>
+                        </div>
+                    </div>
+
+                    <form method="post" action="" id="pago-form" class="flex flex-col gap-5 bg-base-50 border border-base-200 rounded-default p-6 dark:bg-base-900 dark:border-base-700">
+                        {% csrf_token %}
+                        <input type="hidden" name="cliente_id" value="{{ cliente.pk }}">
+
+                        <div class="flex flex-col gap-2">
+                            <label for="monto" class="font-medium text-sm text-font-important-light dark:text-font-important-dark">Monto recibido</label>
+                            <input type="number" id="monto" name="monto" value="{{ monto_sugerido }}" min="0.01" max="{{ monto_maximo }}" step="0.01" inputmode="decimal" required aria-describedby="monto-ayuda" class="{{ clases_campo }}">
+                            <p id="monto-ayuda" class="text-sm text-font-subtle-light dark:text-font-subtle-dark">
+                                No puede superar el total. Se abona primero a las mensualidades, luego a la reconexión y a la instalación, de la más antigua a la más reciente.
+                            </p>
+                        </div>
+
+                        <fieldset class="flex flex-col gap-2">
+                            <legend class="font-medium text-sm text-font-important-light dark:text-font-important-dark mb-2">Método de pago</legend>
+                            <div class="flex flex-wrap gap-4">
+                                {% for valor, etiqueta in metodos %}
+                                    <label class="flex items-center gap-2 text-sm text-font-default-light dark:text-font-default-dark cursor-pointer">
+                                        <input type="radio" name="metodo" value="{{ valor }}" required {% if forloop.first %}checked{% endif %}>
+                                        {{ etiqueta }}
+                                    </label>
+                                {% endfor %}
+                            </div>
+                        </fieldset>
+
+                        {% component "unfold/components/button.html" with type="button" size="lg" class="w-full" extra_attrs="id=boton-registrar" %}Registrar pago{% endcomponent %}
+                    </form>
+                </div>
+            {% else %}
+                <p class="text-sm text-font-subtle-light dark:text-font-subtle-dark">Este cliente está al día: no tiene cargos pendientes.</p>
+            {% endif %}
+        {% endcomponent %}
+
+    {% elif coincidencias %}
+        {% component "admin/dashboard/_tarjeta.html" with title="Elige el cliente" %}
+            <ul class="-my-2">
+                {% for fila in coincidencias %}
+                    <li class="flex items-center gap-3 py-2 border-b border-base-200 last:border-b-0 dark:border-base-700">
+                        <a href="{{ fila.href }}" class="min-w-0 truncate font-medium text-primary-600 dark:text-primary-500">{{ fila.cliente.nombre }} {{ fila.cliente.apellido }}</a>
+                        <span class="ml-auto whitespace-nowrap text-sm text-font-subtle-light dark:text-font-subtle-dark">
+                            {{ fila.cliente.vereda|default:"Sin vereda" }}{% if fila.cliente.telefono %} - {{ fila.cliente.telefono }}{% endif %}
+                        </span>
+                    </li>
+                {% endfor %}
+            </ul>
+            {% if hay_mas %}
+                <p class="text-sm text-font-subtle-light dark:text-font-subtle-dark mt-4">Hay más coincidencias; escribe el nombre completo o el teléfono para acotar.</p>
+            {% endif %}
+        {% endcomponent %}
+
     {% elif q %}
+        {% component "admin/dashboard/_tarjeta.html" %}
+            <p class="font-medium text-font-important-light dark:text-font-important-dark mb-1">No encontramos clientes con "{{ q }}"</p>
+            <p class="text-sm text-font-subtle-light dark:text-font-subtle-dark">Prueba con el apellido, el teléfono o el número de cliente.</p>
+        {% endcomponent %}
 
     {% else %}
-    <div class="caja-card" style="text-align: center; padding: 40px; color: var(--caja-text-muted);">
-        Utiliza el buscador de arriba para encontrar al cliente y procesar sus pagos.
-    </div>
+        {% component "admin/dashboard/_tarjeta.html" %}
+            <p class="text-sm text-font-subtle-light dark:text-font-subtle-dark">Busca al cliente por nombre, teléfono o número para ver sus cargos y registrar el pago.</p>
+        {% endcomponent %}
     {% endif %}
 </div>
 
-<div class="caja-modal-overlay" id="confirmModal">
-    <div class="caja-modal">
-        <h3 class="caja-modal-title">Confirmar Pago</h3>
-        <p class="caja-modal-body">¿Estás seguro de que deseas procesar el pago por el monto ingresado?</p>
-        <div class="caja-modal-actions">
-            <button class="caja-btn caja-btn-danger" onclick="closeConfirmModal()">Cancelar</button>
-            <button class="caja-btn caja-btn-success" onclick="submitPago()">Sí, procesar</button>
+{% if cargos %}
+    <dialog id="confirmar-pago" aria-labelledby="confirmar-titulo" class="bg-white border border-base-200 rounded-default p-6 shadow-lg dark:bg-base-800 dark:border-base-700" style="width: calc(100% - 2rem); max-width: 28rem;">
+        <h2 id="confirmar-titulo" class="font-semibold text-lg text-font-important-light dark:text-font-important-dark mb-2">Registrar pago</h2>
+        <p id="confirmar-texto" class="text-sm text-font-subtle-light dark:text-font-subtle-dark mb-6"></p>
+        <div class="flex justify-end gap-3">
+            {% component "unfold/components/button.html" with type="button" variant="default" extra_attrs="id=boton-volver" %}Volver{% endcomponent %}
+            {% component "unfold/components/button.html" with type="button" extra_attrs="id=boton-confirmar" %}Sí, registrar{% endcomponent %}
         </div>
-    </div>
-</div>
+    </dialog>
 
-<script>
-    function openConfirmModal() {
-        const montoInput = document.getElementById('monto').value;
-        if (!montoInput || parseFloat(montoInput) <= 0) {
-            alert('Por favor, ingresa un monto válido antes de continuar.');
-            return;
-        }
-        document.getElementById('confirmModal').classList.add('active');
-    }
+    <script>
+        (function () {
+            const formulario = document.getElementById("pago-form");
+            const dialogo = document.getElementById("confirmar-pago");
+            const texto = document.getElementById("confirmar-texto");
+            const moneda = new Intl.NumberFormat("es-CO", { style: "currency", currency: "COP", maximumFractionDigits: 2 });
+            const cliente = "{{ cliente.nombre|escapejs }} {{ cliente.apellido|escapejs }}";
 
-    function closeConfirmModal() {
-        document.getElementById('confirmModal').classList.remove('active');
-    }
+            document.getElementById("boton-registrar").addEventListener("click", function () {
+                if (!formulario.reportValidity()) {
+                    return;
+                }
+                const monto = Number(formulario.elements.monto.value);
+                const metodo = formulario.querySelector("input[name=metodo]:checked").parentElement.textContent.trim();
+                texto.textContent = "Se registrará un pago de " + moneda.format(monto) + " de " + cliente + " en " + metodo.toLowerCase() + ".";
+                dialogo.showModal();
+            });
 
-    function submitPago() {
-        document.getElementById('pago-form').submit();
-    }
-</script>
+            document.getElementById("boton-volver").addEventListener("click", function () {
+                dialogo.close();
+            });
 
+            document.getElementById("boton-confirmar").addEventListener("click", function () {
+                this.disabled = true;
+                formulario.submit();
+            });
+        })();
+    </script>
+{% endif %}
 {% endblock %}

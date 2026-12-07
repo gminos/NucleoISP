@@ -224,7 +224,7 @@ def _mayores_deudores(hoy) -> list[dict]:
             "deuda": formato_moneda(fila["deuda"]),
             "dias": dias_vencido(hoy, fila["desde"]),
             "dias_texto": f"{dias_vencido(hoy, fila['desde'])} d",
-            "href": f"{url_caja}?q={fila['cliente_id']}",
+            "href": f"{url_caja}?cliente={fila['cliente_id']}",
         }
         for fila in filas
     ]
