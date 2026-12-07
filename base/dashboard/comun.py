@@ -23,6 +23,18 @@ def plural(cantidad, singular: str, plural_: str | None = None) -> str:
     return f"{formato_numero(cantidad)} {palabra}"
 
 
+def dias_vencido(hoy: date, fecha: date | None) -> int:
+    return max((hoy - fecha).days, 0) if fecha else 0
+
+
+def estado_vencimiento(hoy: date, referencia: date) -> dict:
+    if referencia < hoy:
+        return {"variante": "danger", "texto": plural(dias_vencido(hoy, referencia), "día de atraso", "días de atraso")}
+    if referencia == hoy:
+        return {"variante": "warning", "texto": "Vence hoy"}
+    return {"variante": "", "texto": f"Vence el {referencia:%d/%m/%Y}"}
+
+
 def porcentaje(parte, total) -> float:
     if not total:
         return 0.0

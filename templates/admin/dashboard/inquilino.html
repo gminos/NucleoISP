@@ -52,56 +52,17 @@
 </div>
 
 <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-6">
-    {% component "admin/dashboard/_tarjeta.html" with title="Facturado vs. cobrado" class="lg:col-span-2" %}
-        <div class="flex items-center gap-4 mb-4 text-sm text-font-subtle-light dark:text-font-subtle-dark">
-            <span class="flex items-center gap-2"><span class="inline-block w-2 h-2 rounded-full bg-primary-600"></span>Cobrado</span>
-            <span class="flex items-center gap-2"><span class="inline-block w-2 h-2 rounded-full bg-primary-200"></span>Facturado</span>
-        </div>
-        {% component "unfold/components/chart/bar.html" with data=grafica_facturacion height=260 %}{% endcomponent %}
-    {% endcomponent %}
-
-    {% component "admin/dashboard/_tarjeta.html" with title="Deuda por dias de atraso" %}
-        <p class="text-sm text-font-subtle-light dark:text-font-subtle-dark mb-4">Del total por cobrar, cuanto aun no vence y cuanto lleva tiempo sin pagarse.</p>
-        <div class="flex flex-col gap-4">
-            {% for tramo in cartera_tramos %}
-                {% include "admin/dashboard/_barra.html" with titulo=tramo.etiqueta detalle=tramo.monto valor=tramo.porcentaje color=tramo.color %}
-            {% endfor %}
-        </div>
-    {% endcomponent %}
-</div>
-
-<div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-6">
-    {% component "admin/dashboard/_tarjeta.html" with title="Mayores deudores" %}
-        {% if mayores_deudores %}
-            <ul class="-my-2">
-                {% for deudor in mayores_deudores %}
-                    <li class="flex items-center gap-3 py-2 border-b border-base-200 last:border-b-0 dark:border-base-800">
-                        <a href="{{ deudor.href }}" class="min-w-0 truncate font-medium text-font-important-light dark:text-font-important-dark" title="Cobrar en caja rapida">{{ deudor.cliente }}</a>
-                        <span class="ml-auto whitespace-nowrap font-semibold text-font-important-light dark:text-font-important-dark">{{ deudor.deuda }}</span>
-                        {% if deudor.dias %}
-                            {% include "unfold/helpers/label.html" with variant="danger" text=deudor.dias_texto label_title="Dias desde el vencimiento mas antiguo" size="md" %}
-                        {% else %}
-                            {% include "unfold/helpers/label.html" with variant="primary" text="Aun no vence" size="md" %}
-                        {% endif %}
-                    </li>
-                {% endfor %}
-            </ul>
-        {% else %}
-            <p class="text-sm text-font-subtle-light dark:text-font-subtle-dark">Ningun cliente tiene saldo pendiente.</p>
-        {% endif %}
-    {% endcomponent %}
-
-    {% component "admin/dashboard/_tarjeta.html" with title="Pendientes de suspension" %}
+    {% component "admin/dashboard/_tarjeta.html" with title="Pendientes de suspensión" %}
         {% if por_suspender.filas %}
             <p class="text-sm text-font-subtle-light dark:text-font-subtle-dark mb-2">
-                {{ por_suspender.total }} servicio{{ por_suspender.total|pluralize }} se suspendera{{ por_suspender.total|pluralize:"n" }} en la proxima ejecucion automatica si no se registra el pago.
+                {{ por_suspender.total }} servicio{{ por_suspender.total|pluralize }} se suspenderá{{ por_suspender.total|pluralize:"n" }} en la próxima ejecución automática si no se registra el pago.
             </p>
             <ul class="-mb-2">
                 {% for fila in por_suspender.filas %}
                     <li class="flex items-center gap-3 py-2 border-b border-base-200 last:border-b-0 dark:border-base-800">
                         <a href="{{ fila.href }}" class="min-w-0 truncate font-medium text-font-important-light dark:text-font-important-dark">{{ fila.cliente }}</a>
                         <span class="ml-auto whitespace-nowrap text-sm text-font-subtle-light dark:text-font-subtle-dark">{{ fila.plan }}</span>
-                        {% include "unfold/helpers/label.html" with variant="warning" text=fila.dias_texto label_title="Dias de vencida" size="md" %}
+                        {% include "unfold/helpers/label.html" with variant="warning" text=fila.dias_texto label_title="Días de vencida" size="md" %}
                     </li>
                 {% endfor %}
             </ul>
@@ -113,26 +74,51 @@
         </p>
     {% endcomponent %}
 
-    {% if uso_paquete %}
-        {% component "admin/dashboard/_tarjeta.html" with title="Uso del paquete" %}
-            <p class="text-sm text-font-subtle-light dark:text-font-subtle-dark mb-4">Paquete contratado: <strong class="font-semibold text-font-important-light dark:text-font-important-dark">{{ uso_paquete.nombre }}</strong></p>
-            <div class="flex flex-col gap-4">
-                {% if uso_paquete.clientes_ilimitados %}
-                    <p class="text-sm text-font-subtle-light dark:text-font-subtle-dark">Clientes: <strong class="font-semibold text-font-important-light dark:text-font-important-dark">{{ uso_paquete.clientes }}</strong> (sin limite)</p>
-                {% else %}
-                    {% include "admin/dashboard/_barra.html" with titulo="Clientes" detalle=uso_paquete.detalle_clientes valor=uso_paquete.progreso_clientes %}
-                {% endif %}
-                {% include "admin/dashboard/_barra.html" with titulo="Routers" detalle=uso_paquete.detalle_routers valor=uso_paquete.progreso_routers %}
-            </div>
-        {% endcomponent %}
-    {% endif %}
+    {% component "admin/dashboard/_tarjeta.html" with title="Mayores deudores" %}
+        {% if mayores_deudores %}
+            <ul class="-my-2">
+                {% for deudor in mayores_deudores %}
+                    <li class="flex items-center gap-3 py-2 border-b border-base-200 last:border-b-0 dark:border-base-800">
+                        <a href="{{ deudor.href }}" class="min-w-0 truncate font-medium text-font-important-light dark:text-font-important-dark" title="Cobrar en caja rápida">{{ deudor.cliente }}</a>
+                        <span class="ml-auto whitespace-nowrap font-semibold text-font-important-light dark:text-font-important-dark">{{ deudor.deuda }}</span>
+                        {% if deudor.dias %}
+                            {% include "unfold/helpers/label.html" with variant="danger" text=deudor.dias_texto label_title="Días desde el vencimiento más antiguo" size="md" %}
+                        {% else %}
+                            {% include "unfold/helpers/label.html" with variant="primary" text="Aún no vence" size="md" %}
+                        {% endif %}
+                    </li>
+                {% endfor %}
+            </ul>
+        {% else %}
+            <p class="text-sm text-font-subtle-light dark:text-font-subtle-dark">Ningún cliente tiene saldo pendiente.</p>
+        {% endif %}
+    {% endcomponent %}
+
+    {% component "admin/dashboard/_tarjeta.html" with title="Deuda por días de atraso" %}
+        <p class="text-sm text-font-subtle-light dark:text-font-subtle-dark mb-4">Del total por cobrar, cuánto aún no vence y cuánto lleva tiempo sin pagarse.</p>
+        <div class="flex flex-col gap-4">
+            {% for tramo in cartera_tramos %}
+                {% include "admin/dashboard/_barra.html" with titulo=tramo.etiqueta detalle=tramo.monto valor=tramo.porcentaje color=tramo.color %}
+            {% endfor %}
+        </div>
+    {% endcomponent %}
 </div>
 
 <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-6">
+    {% component "admin/dashboard/_tarjeta.html" with title="Facturado vs. cobrado" class="lg:col-span-2" %}
+        <div class="flex items-center gap-4 mb-4 text-sm text-font-subtle-light dark:text-font-subtle-dark">
+            <span class="flex items-center gap-2"><span class="inline-block w-2 h-2 rounded-full bg-primary-600"></span>Cobrado</span>
+            <span class="flex items-center gap-2"><span class="inline-block w-2 h-2 rounded-full bg-primary-200"></span>Facturado</span>
+        </div>
+        {% component "unfold/components/chart/bar.html" with data=grafica_facturacion height=260 %}{% endcomponent %}
+    {% endcomponent %}
+
     {% component "admin/dashboard/_tarjeta.html" with title="Instalaciones nuevas por mes" %}
         {% component "unfold/components/chart/bar.html" with data=grafica_altas height=220 %}{% endcomponent %}
     {% endcomponent %}
+</div>
 
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-6">
     {% component "admin/dashboard/_tarjeta.html" with title="Servicios activos por plan" %}
         <div class="flex flex-col gap-4">
             {% for fila in planes %}
@@ -152,4 +138,18 @@
             {% endfor %}
         </div>
     {% endcomponent %}
+
+    {% if uso_paquete %}
+        {% component "admin/dashboard/_tarjeta.html" with title="Uso del paquete" %}
+            <p class="text-sm text-font-subtle-light dark:text-font-subtle-dark mb-4">Paquete contratado: <strong class="font-semibold text-font-important-light dark:text-font-important-dark">{{ uso_paquete.nombre }}</strong></p>
+            <div class="flex flex-col gap-4">
+                {% if uso_paquete.clientes_ilimitados %}
+                    <p class="text-sm text-font-subtle-light dark:text-font-subtle-dark">Clientes: <strong class="font-semibold text-font-important-light dark:text-font-important-dark">{{ uso_paquete.clientes }}</strong> (sin límite)</p>
+                {% else %}
+                    {% include "admin/dashboard/_barra.html" with titulo="Clientes" detalle=uso_paquete.detalle_clientes valor=uso_paquete.progreso_clientes %}
+                {% endif %}
+                {% include "admin/dashboard/_barra.html" with titulo="Routers" detalle=uso_paquete.detalle_routers valor=uso_paquete.progreso_routers %}
+            </div>
+        {% endcomponent %}
+    {% endif %}
 </div>

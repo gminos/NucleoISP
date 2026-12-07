@@ -1,110 +1,141 @@
-<!DOCTYPE html>
+{% load static %}<!DOCTYPE html>
 <html lang="es">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Servicio Suspendido</title>
-    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke-width='1.5' stroke='%23ef4444'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' d='M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z' /%3E%3C/svg%3E">
+    <title>Cuenta suspendida | NucleoISP</title>
+    <link rel="icon" type="image/svg+xml" href="{% static 'images/favicon.svg' %}">
     <style>
         :root {
-            --bg-color: #f9fafb; /* gray-50 */
-            --text-color: #111827; /* gray-900 */
-            --card-bg: #ffffff;
-            --border-color: #e5e7eb; /* gray-200 */
-            --primary: #059669; /* emerald-600 */
-            --danger: #dc2626; /* red-600 */
-            --text-muted: #6b7280; /* gray-500 */
+            color-scheme: light dark;
+            --fondo: #f9fafb;
+            --tarjeta: #ffffff;
+            --borde: #e5e7eb;
+            --texto: #111827;
+            --texto-suave: #4b5563;
+            --primario: #047857;
+            --peligro-fondo: #fee2e2;
+            --peligro: #b91c1c;
         }
 
         @media (prefers-color-scheme: dark) {
             :root {
-                --bg-color: #0f172a; /* slate-900 */
-                --text-color: #f8fafc; /* slate-50 */
-                --card-bg: #1e293b; /* slate-800 */
-                --border-color: #334155; /* slate-700 */
-                --primary: #10b981; /* emerald-500 */
-                --danger: #ef4444; /* red-500 */
-                --text-muted: #94a3b8; /* slate-400 */
+                --fondo: #111827;
+                --tarjeta: #1f2937;
+                --borde: #374151;
+                --texto: #f9fafb;
+                --texto-suave: #d1d5db;
+                --primario: #34d399;
+                --peligro-fondo: rgb(239 68 68 / 0.2);
+                --peligro: #f87171;
             }
         }
 
         body {
-            background-color: var(--bg-color);
-            color: var(--text-color);
-            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            margin: 0;
+            min-height: 100vh;
+            box-sizing: border-box;
+            padding: 24px;
             display: flex;
             align-items: center;
             justify-content: center;
-            height: 100vh;
-            margin: 0;
-            padding: 20px;
-            box-sizing: border-box;
+            background-color: var(--fondo);
+            color: var(--texto);
+            font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
         }
 
-        .card {
-            background-color: var(--card-bg);
-            border: 1px solid var(--border-color);
-            border-radius: 12px;
-            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
-            padding: 40px;
-            max-width: 480px;
+        main {
             width: 100%;
+            max-width: 480px;
+            box-sizing: border-box;
+            padding: 40px 32px;
+            background-color: var(--tarjeta);
+            border: 1px solid var(--borde);
+            border-radius: 8px;
             text-align: center;
         }
 
-        .icon-container {
+        .icono {
+            width: 56px;
+            height: 56px;
+            margin: 0 auto 24px;
+            border-radius: 999px;
             display: flex;
+            align-items: center;
             justify-content: center;
-            margin-bottom: 24px;
-        }
-
-        .icon {
-            width: 64px;
-            height: 64px;
-            color: var(--danger);
+            background-color: var(--peligro-fondo);
+            color: var(--peligro);
         }
 
         h1 {
+            margin: 0 0 12px;
             font-size: 1.5rem;
             font-weight: 600;
-            margin: 0 0 16px 0;
-            line-height: 1.2;
+            line-height: 1.25;
         }
 
         p {
-            color: var(--text-muted);
+            margin: 0 0 16px;
+            color: var(--texto-suave);
             font-size: 0.95rem;
-            line-height: 1.5;
-            margin: 0 0 24px 0;
+            line-height: 1.55;
         }
 
-        .footer {
+        .contacto {
             margin-top: 24px;
-            padding-top: 24px;
-            border-top: 1px solid var(--border-color);
-            font-size: 0.85rem;
-            color: var(--text-muted);
+            color: var(--texto);
+        }
+
+        .contacto a {
+            color: var(--primario);
+            font-weight: 600;
+        }
+
+        footer {
+            margin-top: 32px;
+            padding-top: 20px;
+            border-top: 1px solid var(--borde);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            font-size: 0.875rem;
+            font-weight: 600;
+        }
+
+        footer img {
+            width: 24px;
+            height: 24px;
         }
     </style>
 </head>
 <body>
-    <div class="card">
-        <div class="icon-container">
-            <svg class="icon" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+    <main>
+        <div class="icono">
+            <svg aria-hidden="true" width="28" height="28" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.75" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m0 3.75h.008M10.29 3.86 1.82 18a1.5 1.5 0 0 0 1.29 2.25h17.78A1.5 1.5 0 0 0 22.18 18L13.71 3.86a1.5 1.5 0 0 0-2.42 0Z" />
             </svg>
         </div>
-        <h1>Servicio Suspendido</h1>
-        <p>
-            El acceso a esta plataforma ha sido suspendido temporalmente. 
-            Si eres un usuario, por favor contacta al administrador o proveedor del servicio.
-        </p>
-        <p>
-            Si eres el administrador, verifica el estado de tu cuenta de facturación.
-        </p>
-        <div class="footer">
-            Plataforma de Gestión ISP
-        </div>
-    </div>
+        <h1>La cuenta de {{ empresa }} está suspendida</h1>
+        <p>Por ahora no se puede usar el panel de administración. Los datos de la empresa se conservan y el acceso vuelve en cuanto se regularice la cuenta.</p>
+        <p>Si trabajas en {{ empresa }}, avisa al responsable de la cuenta.</p>
+        {% if contacto %}
+            <p class="contacto">
+                Soporte de NucleoISP:
+                {% if "@" in contacto %}
+                    <a href="mailto:{{ contacto }}">{{ contacto }}</a>
+                {% else %}
+                    <strong>{{ contacto }}</strong>
+                {% endif %}
+            </p>
+        {% endif %}
+        <footer>
+            <picture>
+                <source srcset="{% static 'images/logo-dark.svg' %}" media="(prefers-color-scheme: dark)">
+                <img src="{% static 'images/logo-nucleo.svg' %}" alt="">
+            </picture>
+            NucleoISP
+        </footer>
+    </main>
 </body>
 </html>

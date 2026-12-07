@@ -1,4 +1,4 @@
-from base.dashboard.comun import formato_moneda, formato_numero, porcentaje
+from base.dashboard.comun import formato_moneda, formato_numero, porcentaje, plural
 from nucleo_admin.models import ESTADO_CUENTA_CHOICES, EmpresaISP
 from django_tenants.utils import schema_context
 from django.db.models import Count, Q
@@ -75,11 +75,11 @@ def _proximos_vencimientos(empresas, hoy) -> list[dict]:
     for empresa in proximas:
         dias = (empresa.fecha_proximo_pago - hoy).days
         if dias < 0:
-            cuando = f"Vencido hace {-dias} dias"
+            cuando = f"Vencido hace {plural(-dias, 'día')}"
         elif dias == 0:
             cuando = "Vence hoy"
         else:
-            cuando = f"Vence en {dias} dias"
+            cuando = f"Vence en {plural(dias, 'día')}"
         filas.append({
             "empresa": empresa.name,
             "fecha": empresa.fecha_proximo_pago,

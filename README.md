@@ -129,6 +129,9 @@ DJANGO_ALLOWED_HOSTS=.tudominio.com
 DJANGO_DEBUG=false
 SECURE_HSTS_SECONDS=3600
 
+# Contacto que ve una empresa con la cuenta suspendida (opcional)
+SOPORTE_CONTACTO=soporte@tudominio.com
+
 # Configuracion Caddy
 DOMINIO_BASE=tudominio.com
 CF_API_TOKEN=token_de_cloudflare
@@ -145,6 +148,7 @@ CELERY_WORKER_CONCURRENCY=2
 * `DJANGO_ALLOWED_HOSTS` lleva un punto al inicio para aceptar el dominio base y todos sus subdominios.
 * `CF_API_TOKEN`, `DOMINIO_BASE` y `ACME_EMAIL` son obligatorias: si falta alguna, `docker compose` no arranca e indica cual. El servicio `caddy` recibe solo estas tres variables, no el `.env` completo.
 * `ACME_EMAIL` es el correo donde Let's Encrypt avisa si hay problemas con el certificado.
+* `SOPORTE_CONTACTO` es el correo o telefono de soporte de NucleoISP que se muestra en la pagina de cuenta suspendida. Si es un correo, se muestra como enlace; si esta vacia, la pagina no muestra la linea de contacto.
 * `SECURE_HSTS_SECONDS` empieza en una hora. Cuando produccion este probada y estable, subirlo a un año (`31536000`). HSTS hace que los navegadores recuerden usar solo HTTPS durante ese tiempo, asi que un valor alto con un problema de certificados deja el sitio inaccesible hasta que expire.
 
 3. **Arranque:**

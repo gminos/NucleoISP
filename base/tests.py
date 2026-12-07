@@ -1,4 +1,4 @@
-from base.dashboard.comun import rango_comparable_mes_anterior, meses_recientes, formato_moneda, formato_numero, serie_mensual, distribucion, etiqueta_mes, sumar_meses, porcentaje, variacion
+from base.dashboard.comun import rango_comparable_mes_anterior, estado_vencimiento, meses_recientes, formato_moneda, formato_numero, serie_mensual, distribucion, dias_vencido, etiqueta_mes, sumar_meses, porcentaje, variacion
 from django.test import SimpleTestCase
 from datetime import date, datetime
 from decimal import Decimal
@@ -70,3 +70,21 @@ class SeriesTests(SimpleTestCase):
         self.assertEqual(resultado[-1]["cantidad"], 2)
         self.assertEqual(resultado[0]["porcentaje"], "50.0")
         self.assertEqual(resultado[0]["detalle"], "5 (50%)")
+
+
+class VencimientoTests(SimpleTestCase):
+    def test_dias_vencido_nunca_negativo_y_sin_fecha(self):
+        hoy = date(2026, 12, 6)
+        self.assertEqual(dias_vencido(hoy, date(2026, 11, 26)), 10)
+        self.assertEqual(dias_vencido(hoy, date(2026, 12, 20)), 0)
+        self.assertEqual(dias_vencido(hoy, None), 0)
+
+    def test_estado_vencimiento_vencido(self):
+        hoy = date(2026, 12, 6)
+        self.assertEqual(estado_vencimiento(hoy, date(2026, 12, 5)), {"variante": "danger", "texto": "1 día de atraso"})
+        self.assertEqual(estado_vencimiento(hoy, date(2026, 11, 26)), {"variante": "danger", "texto": "10 días de atraso"})
+
+    def test_estado_vencimiento_hoy_y_futuro(self):
+        hoy = date(2026, 12, 6)
+        self.assertEqual(estado_vencimiento(hoy, hoy), {"variante": "warning", "texto": "Vence hoy"})
+        self.assertEqual(estado_vencimiento(hoy, date(2026, 12, 15)), {"variante": "", "texto": "Vence el 15/12/2026"})

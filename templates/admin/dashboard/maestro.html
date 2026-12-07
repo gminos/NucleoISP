@@ -31,7 +31,7 @@
 </div>
 
 <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
-    {% component "admin/dashboard/_tarjeta.html" with title="Pagos vencidos o por vencer (7 dias)" %}
+    {% component "admin/dashboard/_tarjeta.html" with title="Pagos vencidos o por vencer (7 días)" %}
         {% if vencimientos %}
             <ul class="-my-2">
                 {% for fila in vencimientos %}
@@ -50,7 +50,7 @@
         {% endif %}
     {% endcomponent %}
 
-    {% component "admin/dashboard/_tarjeta.html" with title="Uso del limite de clientes" %}
+    {% component "admin/dashboard/_tarjeta.html" with title="Uso del límite de clientes" %}
         {% if uso_cupo %}
             <div class="flex flex-col gap-4">
                 {% for fila in uso_cupo %}
@@ -62,7 +62,7 @@
                 {% endfor %}
             </div>
         {% else %}
-            <p class="text-sm text-font-subtle-light dark:text-font-subtle-dark">No hay empresas con limite de clientes.</p>
+            <p class="text-sm text-font-subtle-light dark:text-font-subtle-dark">No hay empresas con límite de clientes.</p>
         {% endif %}
     {% endcomponent %}
 </div>

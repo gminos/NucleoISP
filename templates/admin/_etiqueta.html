@@ -1,0 +1,11 @@
+<span class="inline-flex items-center gap-1.5 h-5 px-2 rounded-default text-xs font-medium whitespace-nowrap
+{% if variante == "danger" %}
+    bg-red-100 text-red-700 dark:bg-red-500/20 dark:text-red-400
+{% elif variante == "warning" %}
+    bg-orange-100 text-orange-700 dark:bg-orange-500/20 dark:text-orange-400
+{% else %}
+    bg-base-500/8 text-base-700 dark:bg-base-500/20 dark:text-base-200
+{% endif %}">
+    <span class="w-2 h-2 shrink-0 rounded-full {% if variante == "danger" %}bg-red-500 dark:bg-red-400{% elif variante == "warning" %}bg-orange-500 dark:bg-orange-400{% else %}bg-base-400 dark:bg-base-500{% endif %}" aria-hidden="true"></span>
+    {{ texto }}
+</span>
