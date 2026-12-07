@@ -4,123 +4,166 @@
 {% block extrastyle %}
     {{ block.super }}
     <style>
+        #confirmar-pago { margin: auto; }
         #confirmar-pago::backdrop { background-color: rgb(0 0 0 / 0.5); }
+        .caja-avatar { width: 44px; height: 44px; font-size: 15px; background-color: color-mix(in oklab, var(--color-primary-600) 12%, transparent); }
+        .caja-oculto { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+        .caja-radio { position: absolute; opacity: 0; pointer-events: none; }
+        .caja-metodo { color: var(--color-base-500); }
+        .dark .caja-metodo { color: var(--color-base-400); }
+        .caja-metodo-icono { color: var(--color-base-400); }
+        .dark .caja-metodo-icono { color: var(--color-base-500); }
+        .caja-metodo:has(input:checked) { border-color: var(--color-primary-600); background-color: color-mix(in oklab, var(--color-primary-600) 10%, transparent); color: var(--color-base-900); }
+        .dark .caja-metodo:has(input:checked) { color: var(--color-base-100); }
+        .caja-metodo:has(input:checked) .caja-metodo-icono { color: var(--color-primary-600); }
+        .dark .caja-metodo:has(input:checked) .caja-metodo-icono { color: var(--color-primary-400); }
+        .caja-metodo:has(input:focus-visible) { outline: 2px solid var(--color-primary-600); outline-offset: 2px; }
     </style>
 {% endblock %}
 
 {% block content %}
-<div class="flex flex-col gap-6 max-w-5xl mx-auto">
+<div class="bg-white border border-base-200 rounded-default shadow-xs dark:bg-base-900 dark:border-base-800">
 
-    {% component "admin/dashboard/_tarjeta.html" %}
-        <form method="get" action="" role="search" class="flex flex-col gap-2">
-            <label for="buscar" class="font-medium text-sm text-font-important-light dark:text-font-important-dark">Buscar cliente</label>
-            <div class="flex flex-row gap-2">
-                <input type="search" id="buscar" name="q" value="{{ q }}" placeholder="Nombre, teléfono o número de cliente" autocomplete="off" {% if not cliente %}autofocus{% endif %} class="{{ clases_campo }}">
-                {% component "unfold/components/button.html" with submit=1 %}Buscar{% endcomponent %}
+    <div class="border-b border-base-200 p-3 dark:border-base-800">
+        <form method="get" action="" role="search" x-data="searchForm()">
+            <div class="bg-white border border-base-200 flex flex-row items-center px-3 rounded-default relative shadow-xs w-full focus-within:outline-2 focus-within:-outline-offset-2 focus-within:outline-primary-600 lg:w-96 dark:bg-base-900 dark:border-base-700">
+                <button type="submit" class="flex items-center focus:outline-hidden" aria-label="Buscar">
+                    <span class="material-symbols-outlined md-18 text-base-400 dark:text-base-500">search</span>
+                </button>
+                <input type="text" id="buscar" name="q" value="{{ q }}" x-ref="searchInput" x-on:keydown.window="applyShortcut($event)" placeholder="Buscar cliente por nombre o teléfono" aria-label="Buscar cliente" autocomplete="off" {% if not cliente %}autofocus{% endif %} class="grow font-medium min-w-0 overflow-hidden p-2 placeholder-font-subtle-light truncate focus:outline-hidden dark:bg-base-900 dark:placeholder-font-subtle-dark dark:text-font-default-dark">
+                {% include "unfold/helpers/shortcut.html" with shortcut="/" %}
             </div>
         </form>
-    {% endcomponent %}
+    </div>
 
     {% if cliente %}
-        {% component "admin/dashboard/_tarjeta.html" %}
-            <div class="border-b border-base-200 flex flex-wrap items-center gap-3 mb-6 -mt-6 -mx-6 py-4 px-6 dark:border-base-700">
-                <div class="min-w-0">
-                    <h2 class="font-semibold text-[15px] text-important">{{ cliente.nombre }} {{ cliente.apellido }}</h2>
-                    <p class="text-sm text-font-subtle-light dark:text-font-subtle-dark">
-                        Vereda: {{ cliente.vereda|default:"no especificada" }}{% if cliente.telefono %} - Teléfono: {{ cliente.telefono }}{% endif %}
-                    </p>
-                </div>
-                {% if aviso %}
-                    <div class="ml-auto">
-                        {% include "unfold/helpers/label.html" with variant=aviso.variante text=aviso.texto %}
+        <div class="border-b border-base-200 flex flex-wrap items-center gap-4 py-5 px-6 dark:border-base-800">
+            <span class="caja-avatar flex items-center justify-center shrink-0 rounded-full font-semibold text-primary-600 dark:text-primary-400" aria-hidden="true">{{ cliente.nombre|first|upper }}{{ cliente.apellido|first|upper }}</span>
+            <div class="flex flex-col gap-1.5 min-w-0">
+                <h2 class="font-semibold text-lg text-important">{{ cliente.nombre }} {{ cliente.apellido }}</h2>
+                <dl class="flex flex-wrap gap-6 text-sm text-font-default-light dark:text-font-default-dark">
+                    <div class="flex items-center gap-1.5">
+                        <dt class="caja-oculto">Vereda</dt>
+                        <span class="material-symbols-outlined md-18 text-base-400 dark:text-base-500" aria-hidden="true">location_on</span>
+                        <dd>{{ cliente.vereda|default:"No especificada" }}</dd>
                     </div>
-                {% endif %}
+                    {% if cliente.telefono %}
+                        <div class="flex items-center gap-1.5">
+                            <dt class="caja-oculto">Teléfono</dt>
+                            <span class="material-symbols-outlined md-18 text-base-400 dark:text-base-500" aria-hidden="true">call</span>
+                            <dd>{{ cliente.telefono }}</dd>
+                        </div>
+                    {% endif %}
+                </dl>
             </div>
+            {% if aviso %}
+                <div class="ml-auto">
+                    {% include "admin/_etiqueta.html" with variante=aviso.variante texto=aviso.texto %}
+                </div>
+            {% endif %}
+        </div>
 
-            {% if cargos %}
-                <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
-                    <div>
-                        <div class="flex flex-row items-center mb-2">
-                            <h3 class="font-semibold text-sm text-font-important-light dark:text-font-important-dark">Cargos pendientes</h3>
-                            <span class="ml-auto text-sm text-font-subtle-light dark:text-font-subtle-dark">{{ resumen_cargos }}</span>
-                        </div>
-                        <ul>
-                            {% for cargo in cargos %}
-                                <li class="flex items-center gap-3 py-3 border-b border-base-200 dark:border-base-700">
-                                    <div class="min-w-0">
-                                        <span class="block font-medium text-font-important-light dark:text-font-important-dark">{{ cargo.nombre }}</span>
+        {% if cargos %}
+            <div class="grid grid-cols-1 lg:grid-cols-2">
+                <section class="min-w-0 p-6">
+                    <div class="flex flex-row items-center mb-1">
+                        <h3 class="font-semibold text-sm text-font-important-light dark:text-font-important-dark">Cargos pendientes</h3>
+                        <span class="ml-auto text-sm text-font-subtle-light dark:text-font-subtle-dark">{{ resumen_cargos }}</span>
+                    </div>
+                    <ul>
+                        {% for cargo in cargos %}
+                            <li class="flex items-center gap-3 py-3 border-b border-base-200 last:border-b-0 dark:border-base-800">
+                                <div class="flex flex-col gap-1 min-w-0">
+                                    <span class="font-medium text-font-important-light dark:text-font-important-dark">{{ cargo.nombre }}</span>
+                                    <div class="flex flex-wrap items-center gap-2">
                                         <span class="text-sm text-font-subtle-light dark:text-font-subtle-dark">Emitido el {{ cargo.emision|date:"d/m/Y" }}</span>
+                                        {% include "admin/_etiqueta.html" with variante=cargo.estado.variante texto=cargo.estado.texto %}
                                     </div>
-                                    {% include "unfold/helpers/label.html" with variant=cargo.estado.variante text=cargo.estado.texto size="md" %}
-                                    <span class="ml-auto whitespace-nowrap font-semibold text-font-important-light dark:text-font-important-dark">{{ cargo.monto }}</span>
-                                </li>
-                            {% endfor %}
-                        </ul>
-                        <div class="flex items-center pt-4">
-                            <span class="text-sm text-font-subtle-light dark:text-font-subtle-dark">Total a pagar</span>
-                            <span class="ml-auto">{% component "unfold/components/title.html" %}{{ total_texto }}{% endcomponent %}</span>
-                        </div>
+                                </div>
+                                <span class="ml-auto whitespace-nowrap font-semibold text-font-important-light dark:text-font-important-dark">{{ cargo.monto }}</span>
+                            </li>
+                        {% endfor %}
+                    </ul>
+                </section>
+
+                <form method="post" action="" id="pago-form" data-total="{{ total_entero }}" class="min-w-0 flex flex-col gap-5 p-6 border-t border-base-200 lg:border-t-0 lg:border-l dark:border-base-800">
+                    {% csrf_token %}
+                    <input type="hidden" name="cliente_id" value="{{ cliente.pk }}">
+
+                    <div class="flex flex-col gap-1">
+                        <span class="font-medium text-sm text-font-important-light dark:text-font-important-dark">Total a pagar</span>
+                        <span class="font-bold text-3xl tracking-tight text-important">{{ total_texto }}</span>
                     </div>
 
-                    <form method="post" action="" id="pago-form" class="flex flex-col gap-5 bg-base-50 border border-base-200 rounded-default p-6 dark:bg-base-900 dark:border-base-700">
-                        {% csrf_token %}
-                        <input type="hidden" name="cliente_id" value="{{ cliente.pk }}">
-
-                        <div class="flex flex-col gap-2">
+                    <div class="flex flex-col gap-2">
+                        <div class="flex items-center justify-between gap-3">
                             <label for="monto" class="font-medium text-sm text-font-important-light dark:text-font-important-dark">Monto recibido</label>
-                            <input type="number" id="monto" name="monto" value="{{ monto_sugerido }}" min="0.01" max="{{ monto_maximo }}" step="0.01" inputmode="decimal" required aria-describedby="monto-ayuda" class="{{ clases_campo }}">
-                            <p id="monto-ayuda" class="text-sm text-font-subtle-light dark:text-font-subtle-dark">
-                                No puede superar el total. Se abona primero a las mensualidades, luego a la reconexión y a la instalación, de la más antigua a la más reciente.
-                            </p>
+                            <button type="button" id="usar-total" class="font-medium text-sm text-primary-600 dark:text-primary-500" hidden>Usar el total</button>
                         </div>
+                        <div id="monto-grupo" class="group relative">
+                            <span class="absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none text-sm text-base-400 dark:text-base-500" aria-hidden="true">$</span>
+                            <input type="text" id="monto" name="monto" value="{{ monto_sugerido }}" inputmode="numeric" autocomplete="off" required aria-describedby="monto-error" class="{{ clases_campo }} pl-7">
+                        </div>
+                        <p id="monto-error" class="text-sm font-medium text-red-600 dark:text-red-500" aria-live="polite" hidden>No puede superar el total a pagar.</p>
+                    </div>
 
-                        <fieldset class="flex flex-col gap-2">
-                            <legend class="font-medium text-sm text-font-important-light dark:text-font-important-dark mb-2">Método de pago</legend>
-                            <div class="flex flex-wrap gap-4">
-                                {% for valor, etiqueta in metodos %}
-                                    <label class="flex items-center gap-2 text-sm text-font-default-light dark:text-font-default-dark cursor-pointer">
-                                        <input type="radio" name="metodo" value="{{ valor }}" required {% if forloop.first %}checked{% endif %}>
-                                        {{ etiqueta }}
-                                    </label>
-                                {% endfor %}
-                            </div>
-                        </fieldset>
+                    <fieldset>
+                        <legend class="font-medium text-sm text-font-important-light dark:text-font-important-dark mb-2">Método de pago</legend>
+                        <div class="grid grid-cols-2 gap-3">
+                            {% for valor, etiqueta in metodos %}
+                                <label class="caja-metodo relative flex items-center justify-center gap-2 h-[38px] border border-base-200 rounded-default bg-white shadow-xs text-sm font-medium cursor-pointer dark:bg-base-900 dark:border-base-700">
+                                    <input type="radio" name="metodo" value="{{ valor }}" data-etiqueta="{{ etiqueta }}" class="caja-radio" required {% if forloop.first %}checked{% endif %}>
+                                    <span class="caja-metodo-icono material-symbols-outlined md-18" aria-hidden="true">{% if valor == "efectivo" %}payments{% else %}account_balance{% endif %}</span>
+                                    {{ etiqueta }}
+                                </label>
+                            {% endfor %}
+                        </div>
+                    </fieldset>
 
+                    <div class="flex flex-col gap-2">
                         {% component "unfold/components/button.html" with type="button" size="lg" class="w-full" extra_attrs="id=boton-registrar" %}Registrar pago{% endcomponent %}
-                    </form>
-                </div>
-            {% else %}
-                <p class="text-sm text-font-subtle-light dark:text-font-subtle-dark">Este cliente está al día: no tiene cargos pendientes.</p>
-            {% endif %}
-        {% endcomponent %}
-
+                        <p class="text-xs text-font-subtle-light dark:text-font-subtle-dark">Se abona primero a las mensualidades, luego a la reconexión y a la instalación, de la más antigua a la más reciente.</p>
+                    </div>
+                </form>
+            </div>
+        {% else %}
+            <p class="p-6 text-sm text-font-subtle-light dark:text-font-subtle-dark">Este cliente está al día: no tiene cargos pendientes.</p>
+        {% endif %}
     {% elif coincidencias %}
-        {% component "admin/dashboard/_tarjeta.html" with title="Elige el cliente" %}
-            <ul class="-my-2">
-                {% for fila in coincidencias %}
-                    <li class="flex items-center gap-3 py-2 border-b border-base-200 last:border-b-0 dark:border-base-700">
-                        <a href="{{ fila.href }}" class="min-w-0 truncate font-medium text-primary-600 dark:text-primary-500">{{ fila.cliente.nombre }} {{ fila.cliente.apellido }}</a>
-                        <span class="ml-auto whitespace-nowrap text-sm text-font-subtle-light dark:text-font-subtle-dark">
-                            {{ fila.cliente.vereda|default:"Sin vereda" }}{% if fila.cliente.telefono %} - {{ fila.cliente.telefono }}{% endif %}
-                        </span>
-                    </li>
-                {% endfor %}
-            </ul>
-            {% if hay_mas %}
-                <p class="text-sm text-font-subtle-light dark:text-font-subtle-dark mt-4">Hay más coincidencias; escribe el nombre completo o el teléfono para acotar.</p>
-            {% endif %}
-        {% endcomponent %}
+        <div class="border-b border-base-200 py-4 px-6 dark:border-base-800">
+            <h2 class="font-semibold text-[15px] text-important">Elige el cliente</h2>
+        </div>
+        <ul class="px-6 py-2">
+            {% for fila in coincidencias %}
+                <li class="flex items-center gap-3 py-3 border-b border-base-200 last:border-b-0 dark:border-base-800">
+                    <a href="{{ fila.href }}" class="min-w-0 truncate font-medium text-primary-600 dark:text-primary-500">{{ fila.cliente.nombre }} {{ fila.cliente.apellido }}</a>
+                    <span class="ml-auto whitespace-nowrap text-sm text-font-subtle-light dark:text-font-subtle-dark">
+                        {{ fila.cliente.vereda|default:"Sin vereda" }}{% if fila.cliente.telefono %} - {{ fila.cliente.telefono }}{% endif %}
+                    </span>
+                </li>
+            {% endfor %}
+        </ul>
+        {% if hay_mas %}
+            <p class="border-t border-base-200 px-6 py-4 text-sm text-font-subtle-light dark:border-base-800 dark:text-font-subtle-dark">Hay más coincidencias; escribe el nombre completo o el teléfono para acotar.</p>
+        {% endif %}
 
     {% elif q %}
-        {% component "admin/dashboard/_tarjeta.html" %}
-            <p class="font-medium text-font-important-light dark:text-font-important-dark mb-1">No encontramos clientes con "{{ q }}"</p>
-            <p class="text-sm text-font-subtle-light dark:text-font-subtle-dark">Prueba con el apellido, el teléfono o el número de cliente.</p>
-        {% endcomponent %}
+        <div class="flex flex-col items-center px-8 py-16">
+            <div class="border border-base-300 border-dashed flex h-24 items-center justify-center mb-8 rounded-full w-24 dark:border-base-700">
+                <span class="material-symbols-outlined text-base-500 text-5xl! dark:text-base-400" aria-hidden="true">person_search</span>
+            </div>
+            <h2 class="font-semibold mb-1 text-xl text-font-important-light tracking-tight dark:text-font-important-dark">No encontramos clientes con "{{ q }}"</h2>
+            <p class="text-center">Prueba con el apellido o el teléfono.</p>
+        </div>
 
     {% else %}
-        {% component "admin/dashboard/_tarjeta.html" %}
-            <p class="text-sm text-font-subtle-light dark:text-font-subtle-dark">Busca al cliente por nombre, teléfono o número para ver sus cargos y registrar el pago.</p>
-        {% endcomponent %}
+        <div class="flex flex-col items-center px-8 py-16">
+            <div class="border border-base-300 border-dashed flex h-24 items-center justify-center mb-8 rounded-full w-24 dark:border-base-700">
+                <span class="material-symbols-outlined text-base-500 text-5xl! dark:text-base-400" aria-hidden="true">point_of_sale</span>
+            </div>
+            <h2 class="font-semibold mb-1 text-xl text-font-important-light tracking-tight dark:text-font-important-dark">Busca un cliente</h2>
+            <p class="text-center">Escribe su nombre o teléfono para ver sus cargos y registrar el pago.</p>
+        </div>
     {% endif %}
 </div>
 
@@ -137,18 +180,70 @@
     <script>
         (function () {
             const formulario = document.getElementById("pago-form");
+            const campo = document.getElementById("monto");
+            const grupo = document.getElementById("monto-grupo");
+            const error = document.getElementById("monto-error");
+            const usarTotal = document.getElementById("usar-total");
             const dialogo = document.getElementById("confirmar-pago");
             const texto = document.getElementById("confirmar-texto");
-            const moneda = new Intl.NumberFormat("es-CO", { style: "currency", currency: "COP", maximumFractionDigits: 2 });
+            const total = Number(formulario.dataset.total);
             const cliente = "{{ cliente.nombre|escapejs }} {{ cliente.apellido|escapejs }}";
+
+            function pesos(valor) {
+                return "$ " + valor.toLocaleString("es-CO");
+            }
+
+            function montoActual() {
+                return Number(campo.value.replace(/\D/g, "")) || 0;
+            }
+
+            function formatear() {
+                const cursor = campo.selectionStart ?? campo.value.length;
+                const digitosAntes = campo.value.slice(0, cursor).replace(/\D/g, "").length;
+                const digitos = campo.value.replace(/\D/g, "").replace(/^0+/, "");
+                campo.value = digitos ? Number(digitos).toLocaleString("es-CO") : "";
+                let posicion = 0;
+                let vistos = 0;
+                while (posicion < campo.value.length && vistos < digitosAntes) {
+                    if (/\d/.test(campo.value[posicion])) {
+                        vistos++;
+                    }
+                    posicion++;
+                }
+                campo.setSelectionRange(posicion, posicion);
+            }
+
+            function actualizar() {
+                const monto = montoActual();
+                const supera = monto > total;
+                grupo.classList.toggle("errors", supera);
+                error.hidden = !supera;
+                campo.setCustomValidity(supera ? "El monto no puede superar el total a pagar." : monto ? "" : "Escribe el monto recibido.");
+                usarTotal.hidden = monto === total;
+            }
+
+            campo.addEventListener("input", function () {
+                formatear();
+                actualizar();
+            });
+
+            usarTotal.addEventListener("click", function () {
+                campo.value = total.toLocaleString("es-CO");
+                actualizar();
+                campo.focus();
+            });
 
             document.getElementById("boton-registrar").addEventListener("click", function () {
                 if (!formulario.reportValidity()) {
                     return;
                 }
-                const monto = Number(formulario.elements.monto.value);
-                const metodo = formulario.querySelector("input[name=metodo]:checked").parentElement.textContent.trim();
-                texto.textContent = "Se registrará un pago de " + moneda.format(monto) + " de " + cliente + " en " + metodo.toLowerCase() + ".";
+                const metodo = formulario.querySelector("input[name=metodo]:checked").dataset.etiqueta;
+                const monto = montoActual();
+                let mensaje = "Se registrará un pago de " + pesos(monto) + " de " + cliente + " en " + metodo.toLowerCase() + ".";
+                if (monto < total) {
+                    mensaje += " Quedarán " + pesos(total - monto) + " pendientes.";
+                }
+                texto.textContent = mensaje;
                 dialogo.showModal();
             });
 
@@ -160,6 +255,8 @@
                 this.disabled = true;
                 formulario.submit();
             });
+
+            actualizar();
         })();
     </script>
 {% endif %}

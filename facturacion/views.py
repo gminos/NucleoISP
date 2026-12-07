@@ -1,5 +1,5 @@
+from base.dashboard.comun import estado_vencimiento, formato_moneda, formato_numero, plural
 from facturacion.models import METODO_CHOICES, Transaccion, DetallePago, Cargo
-from base.dashboard.comun import estado_vencimiento, formato_moneda, plural
 from django.contrib.admin.views.decorators import staff_member_required
 from facturacion.tasks import procesar_envio_comprobando_whatsapp
 from django.shortcuts import get_object_or_404, redirect, render
@@ -8,9 +8,8 @@ from redes.tasks import verificar_y_reactivar_instalacion
 from django.db.models.functions import Coalesce, Concat
 from django.utils.decorators import method_decorator
 from django.template.loader import render_to_string
-from decimal import InvalidOperation, Decimal
+from unfold.widgets import BASE_INPUT_CLASSES
 from django.utils.html import format_html
-from unfold.widgets import INPUT_CLASSES
 from django.http import HttpResponse
 from clientes.models import Cliente
 from django.contrib import messages
@@ -18,6 +17,7 @@ from django.utils import timezone
 from django.contrib import admin
 from django.urls import reverse
 from django.views import View
+from decimal import Decimal
 import weasyprint
 
 ESTADOS_PENDIENTES = ["pendiente", "parcial"]
@@ -54,15 +54,9 @@ def _cargos_pendientes(cliente):
 
 def _buscar_clientes(q):
     condicion = Q(nombre_completo__icontains=q) | Q(telefono__icontains=q)
-    if q.isdigit():
-        condicion |= Q(pk=q)
     return Cliente.objects.annotate(
         nombre_completo=Concat("nombre", Value(" "), "apellido")
     ).filter(condicion).order_by("nombre", "apellido")
-
-
-def _monto_sugerido(total):
-    return f"{total:.0f}" if total == total.to_integral_value() else f"{total:.2f}"
 
 
 def _aviso_servicio(cliente, hoy):
@@ -93,7 +87,7 @@ class PortalCajaView(View):
         context.update({
             "title": "Caja rápida",
             "q": q,
-            "clases_campo": " ".join(INPUT_CLASSES),
+            "clases_campo": " ".join(BASE_INPUT_CLASSES),
             "metodos": METODOS_CAJA,
         })
 
@@ -132,8 +126,8 @@ class PortalCajaView(View):
                 "resumen_cargos": plural(len(cargos), "cargo pendiente", "cargos pendientes"),
                 "total": total,
                 "total_texto": formato_moneda(total),
-                "monto_sugerido": _monto_sugerido(total),
-                "monto_maximo": f"{total:.2f}",
+                "total_entero": str(int(total)),
+                "monto_sugerido": formato_numero(total),
             })
 
         return render(request, "admin/caja_portal.html", context)
@@ -155,13 +149,13 @@ class PortalCajaView(View):
             messages.error(request, "Elige un método de pago válido.")
             return redirect(url_cliente)
 
-        try:
-            monto_recibido = Decimal(monto_texto)
-        except InvalidOperation:
-            messages.error(request, "El monto no es un número válido.")
+        digitos = monto_texto.replace(".", "")
+        if not digitos.isdigit():
+            messages.error(request, "El monto debe ser un número entero, sin centavos.")
             return redirect(url_cliente)
 
-        if not monto_recibido.is_finite() or monto_recibido <= 0:
+        monto_recibido = Decimal(digitos)
+        if monto_recibido <= 0:
             messages.error(request, "El monto debe ser mayor a 0.")
             return redirect(url_cliente)
 
