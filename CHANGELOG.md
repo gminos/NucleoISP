@@ -6,6 +6,28 @@ El formato está basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1
 
 ## [Unreleased]
 
+### Añadido
+- **Caja rapida:** Busqueda por nombre o telefono (ya no por id interno). Si hay varias coincidencias se muestra una lista para elegir, en lugar de tomar la primera en silencio; si no hay ninguna, la tarjeta lo dice y sugiere como buscar.
+- **Caja rapida:** Cada cargo pendiente indica si esta vencido ("N dias de atraso"), vence hoy o aun no vence, y la cabecera del cliente avisa si el servicio esta suspendido o se suspendera en la proxima ejecucion.
+- **Pagina de suspension:** Muestra el nombre de la empresa, la marca NucleoISP y, si se configura `SOPORTE_CONTACTO`, el contacto de soporte.
+- **Configuracion:** Variable `SOPORTE_CONTACTO` (opcional).
+
+### Cambiado
+- **Caja rapida:** Rehecha con las tarjetas, campos y botones de Unfold; hereda el modo oscuro y los colores del panel. El metodo de pago se elige con dos botones con icono, del mismo alto y borde que los campos, y la confirmacion usa un dialogo nativo (se cierra con Escape) con el monto y el cliente; "Volver" deja de ser un boton rojo.
+- **Caja rapida:** Todo va en un solo contenedor con el estilo de los listados de Unfold: el buscador arriba, igual al de los listados (sin boton "Buscar", se envia con Enter y se enfoca con `/`), y los estados vacio y sin resultados con el mismo aspecto que "No se encontraron resultados". La cabecera del cliente muestra un avatar con sus iniciales y la vereda y el telefono solo con su icono. El estado de cada cargo va en la linea de la fecha de emision.
+- **Caja rapida:** Cargos y cobro van en dos columnas iguales del mismo contenedor, separadas por una linea, en lugar de un recuadro aparte. El cobro muestra arriba "Total a pagar" con el valor grande debajo, el monto se escribe con los puntos de miles puestos solos y "Usar el total" aparece cuando el monto ya no es el total. Solo se avisa si el monto supera el total (campo en rojo); en un abono parcial, la confirmacion dice cuanto quedara pendiente.
+- **Caja rapida:** El monto recibido es un entero sin centavos; el servidor acepta los puntos de miles y rechaza decimales.
+- **Caja rapida:** La nota del formulario describe el orden real de abono (mensualidades, reconexion e instalacion, de la mas antigua a la mas reciente).
+- **Panel de control:** "Pendientes de suspension", "Mayores deudores" y "Deuda por dias de atraso" pasan a la segunda fila, junto a los indicadores.
+- **Interfaz:** Textos visibles del panel, la caja y el menu con tildes y solo la primera letra en mayuscula. El menu ya no muestra el titulo "Navegacion" sobre un unico enlace.
+- **Enlaces a la caja:** Los enlaces de "Mayores deudores" abren la caja con `?cliente=<id>`.
+
+### Corregido
+- **Caja rapida:** El titulo de la pestaña decia siempre "Arint Conexiones"; ahora usa el nombre del inquilino.
+- **Caja rapida:** El metodo de pago recibido se valida contra los metodos permitidos.
+- **Caja rapida:** Un saldo con centavos ya no sugiere un monto redondeado hacia arriba que superaba la deuda.
+- **Panel maestro:** "Vence en 1 dias" pasa a "Vence en 1 dia".
+
 ## [4.0.1] - 2026-11-26
 
 ### Corregido
